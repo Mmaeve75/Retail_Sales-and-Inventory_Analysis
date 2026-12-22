@@ -104,4 +104,4 @@ Data Analyst Portfolio Project
 
 Skills: SQL | PostgreSQL | Excel | Data Analysis
 
-GitHub: [Add your GitHub profile link]
+GitHub: 
