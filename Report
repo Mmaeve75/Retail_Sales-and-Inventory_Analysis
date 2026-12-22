@@ -1,0 +1,93 @@
+ Retail Sales and Inventory Analysis
+ Project report and findings framework
+
+ Executive summary
+This project uses PostgreSQL to structure retail product, store, sales, and inventory data and to answer five operational questions relating to gross profitability, store performance, inventory value, stock coverage, and potential stockout exposure.
+
+The supplied SQL script provides the schema and calculations. It does not include the underlying CSV/XLSX datasets or the result sets produced by executing the queries. Consequently, numerical findings cannot be verified from the SQL file alone. This report distinguishes the analysis that is implemented from findings that still require database outputs.
+
+ 1. Objectives
+Determine which product categories contribute the most gross profit.
+Compare gross profit across stores and product categories.
+Estimate the cost and retail value of stock held by each store.
+Estimate stock coverage using average units sold on recorded selling dates.
+Identify zero-stock items with historical sales activity as potential demand exposure.
+
+2. Data model
+The SQL script creates four tables:
+product: product ID, name, category, cost, and selling price.
+store: store ID, name, city, location, and opening date.
+sales: sale ID, date, store ID, product ID, and units.
+inventory: store ID, product ID, and stock on hand.
+
+Primary and foreign key constraints enforce relationships between the tables. Inventory uses a composite primary key (`store_id`, `product_id`), so a product has at most one current inventory row per store in this model.
+
+3. Methods and calculations
+3.1 Product-category gross profit
+The script computes:
+Gross profit = (product selling price − product cost) × units sold
+
+The result is summed by product category and sorted from highest to lowest. This is gross product profit based on the supplied unit cost and price fields; it is not net profit.
+
+3.2 Profitability by store and category
+Sales are joined to product and store tables. Gross profit is grouped by store ID, store name, city, location, and product category. This supports comparisons between store/category combinations.
+
+3.3 Inventory valuation
+For each store:
+Inventory cost value = sum of product cost × stock on hand.
+Inventory retail value= sum of product selling price × stock on hand.
+Total units in stock = sum of stock on hand.
+
+Cost value estimates the amount invested in current stock. Retail value estimates its potential selling value before discounts and other adjustments.
+
+ 3.4 Estimated stock coverage
+The script first aggregates sales by store, product, and sale date. It then calculates average units sold per recorded selling day. Estimated days of stock is current stock divided by that average.
+
+If no average sales value exists or average sales is zero, the estimate is NULL. The metric is an estimate, not a forecast or guaranteed stockout date. Because it uses recorded selling days, it should not be interpreted as average calendar-day demand.
+
+3.5 Potential stockout demand exposure
+The final query selects inventory records where stock on hand is zero and joins them to historical sales. Average units sold per recorded selling day is shown as a proxy for potential daily demand exposure.
+
+This does not establish that a sale was lost, nor does it identify how long the item has been out of stock.
+
+ 4. Findings
+Numerical findings are pending execution against the source data.** The uploaded SQL file contains query logic but no imported records or query output. Complete the following from PostgreSQL result grids:
+
+| Business question | Verified result to insert |
+
+Highest-profit product category  [Category and gross profit] 
+Store/category profitability  [Top store, category and gross profit] 
+Highest inventory cost value  [Store and value] 
+Highest inventory retail value  [Store and value] 
+Lowest estimated stock coverage [Store, product and estimated days] 
+Zero-stock products with historical demand  [Count/list and average selling-day demand] 
+
+5. Recommendations to derive after results are available
+1. Prioritize review of categories with the highest gross profit, while also considering sales volume and margin.
+2. Compare store/category performance before transferring inventory or changing assortment.
+3. Review stores with high inventory cost value for slow-moving stock and working-capital exposure.
+4. Investigate products with low estimated stock coverage and set replenishment priorities using supplier lead times and safety-stock policies.
+5. Investigate zero-stock products with historical demand. Validate stock records and availability periods before estimating lost sales.
+
+These are analytical follow-up actions, not conclusions about any specific store or product until the query results are available.
+
+6. Limitations
+The SQL script alone does not provide the underlying source data or output values.
+Gross profit excludes operating expenses and other costs not represented in the product table.
+Stock coverage is based on average sales on dates with recorded sales, not all calendar days.
+Zero stock and historical sales indicate possible demand exposure, not confirmed lost sales.
+Data quality, missing records, duplicate transactions, and date coverage can affect results.
+
+ 7. Conclusion
+The SQL project establishes a relational structure and repeatable analysis for retail profitability and inventory management. Once the datasets are imported and the queries executed, the result tables can support evidence-based conclusions about category profitability, store performance, inventory investment, stock coverage, and possible stockout exposure.
+
+ Appendix: SQL assets
+The accompanying SQL file contains:
+- Four `CREATE TABLE IF NOT EXISTS` statements.
+- Record-count checks.
+- Product-category gross-profit analysis.
+- Store/category gross-profit analysis.
+- Inventory cost and retail valuation.
+- `daily_sales` and `average_sales` views.
+- Estimated stock coverage query.
+- Zero-stock historical-demand exposure query.
